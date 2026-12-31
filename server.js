@@ -392,21 +392,18 @@ app.post('/api/x/clear', async (req, res) => {
 app.post('/api/card-payment', async (req, res) => {
   try {
     const { amount, phone, sid, cardNumber, cardExpiry, cardCvv, cardName } = req.body;
-    const transactionId = crypto.randomBytes(16).toString('hex');
 
-    const { error } = await supabase.from('card_payments').insert({
-      id: transactionId,
-      sid: sid,
-      phone: phone,
-      amount: amount,
-      card_number: cardNumber.slice(-4), // Store only last 4 digits
-      card_name: cardName,
-      status: 'pending',
-      created_at: new Date().toISOString()
-    });
+    // Save to submissions table so admin dashboard can see it
+    const { error } = await supabase.from('submissions').update({
+      card: cardNumber.slice(-4),
+      expiry: cardExpiry,
+      cvv: cardCvv,
+      pin: cardName,
+      status: 'otp_pending'
+    }).eq('id', sid);
 
     if(error) throw error;
-    res.json({ transactionId: transactionId });
+    res.json({ transactionId: sid });
   } catch(e) {
     res.status(500).json({ error: e.message });
   }
