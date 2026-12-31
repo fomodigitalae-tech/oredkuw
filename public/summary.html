@@ -107,15 +107,15 @@
   .card-field-wrap{position:relative}
   .card-field-wrap .card-field{padding-right:16px;padding-left:46px}
   .card-field-wrap .field-icon{
-    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    position:absolute;right:16px;top:50%;transform:translateY(-50%);
     color:var(--ink-soft);pointer-events:none;display:flex;
   }
   .card-field-wrap .card-brand{
-    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    position:absolute;right:16px;top:50%;transform:translateY(-50%);
     pointer-events:none;display:flex;gap:6px;align-items:center;
-    transition:opacity .2s;
+    transition:opacity .2s;z-index:1;
   }
-  .card-brand img{height:20px;width:auto;display:block;opacity:.35;transition:opacity .2s}
+  .card-brand img{height:20px;width:auto;display:block;opacity:.2;transition:opacity .2s}
   .card-brand img.active{opacity:1}
   .card-field.invalid{border-color:var(--red);background:#fff5f5}
   .field-error{
