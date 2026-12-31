@@ -115,8 +115,8 @@
     pointer-events:none;display:flex;gap:6px;align-items:center;
     transition:opacity .2s;
   }
-  .card-brand img{height:20px;width:auto;display:block;opacity:1;transition:opacity .2s;visibility:visible}
-  .card-brand img.active{opacity:1}
+  .card-brand img{height:20px;width:auto;display:block;opacity:0;transition:opacity .2s;visibility:hidden}
+  .card-brand img.active{opacity:1;visibility:visible}
   .card-field.invalid{border-color:var(--red);background:#fff5f5}
   .field-error{
     color:var(--red);font-size:13px;margin:-6px 4px 8px;
