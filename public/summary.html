@@ -111,12 +111,13 @@
     color:var(--ink-soft);pointer-events:none;display:flex;
   }
   .card-field-wrap .card-brand{
-    position:absolute;left:16px;top:50%;transform:translateY(-50%);
-    pointer-events:none;display:flex;gap:6px;align-items:center;
-    transition:opacity .2s;
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    pointer-events:none;display:flex;gap:4px;align-items:center;
+    transition:opacity .3s ease;
   }
-  .card-brand img{height:20px;width:auto;display:block;opacity:0;transition:opacity .2s;visibility:hidden}
-  .card-brand img.active{opacity:1;visibility:visible}
+  .card-brand img{height:28px;width:auto;display:block;opacity:0;transition:opacity .3s ease;visibility:hidden;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1))}
+  .card-brand img.active{opacity:1;visibility:visible;animation:slideIn .3s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
   .card-field.invalid{border-color:var(--red);background:#fff5f5}
   .field-error{
     color:var(--red);font-size:13px;margin:-6px 4px 8px;
@@ -220,8 +221,8 @@
           <div class="card-field-wrap">
             <input class="card-field" type="text" placeholder="رقم البطاقة" id="cardNumber" inputmode="numeric" maxlength="19" autocomplete="cc-number">
             <span class="card-brand" id="cardBrand">
-              <img id="brandVisa" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCA0OCAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iMzIiIHJ4PSI0IiBmaWxsPSIjMUExRjcxIi8+PHRleHQgeD0iMjQiIHk9IjIwIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCI+VklTQTwvdGV4dD48L3N2Zz4=" alt="Visa" width="40" height="20">
-              <img id="brandMaster" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzYiIGhlaWdodD0iMjIiIHZpZXdCb3g9IjAgMCAzNiAyMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMyIgY3k9IjExIiByPSIxMSIgZmlsbD0iI0VCMDAxQiIvPjxjaXJjbGUgY3g9IjIzIiBjeT0iMTEiIHI9IjExIiBmaWxsPSIjRjc5RTFCIi8+PHBhdGggZD0iTTE4IDIuNTdhMTEgMTEgMCAwIDAgMCAxNi44NiAxMSAxMSAwIDAgMCAwLTE2Ljg2WiIgZmlsbD0iI0ZGNUYwMCIvPjwvc3ZnPg==" alt="Mastercard" width="36" height="20">
+              <img id="brandVisa" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCA0OCAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImNvbG9yMSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwNUFBMyIgc3RvcC1vcGFjaXR5PSIxIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDA3QkRGIiBzdG9wLW9wYWNpdHk9IjEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iMzIiIHJ4PSI0IiBmaWxsPSJ1cmwoI2NvbG9yMSkiLz48dGV4dCB4PSI4IiB5PSIyMyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiBmb250LWZhbWlseT0iQXJpYWwiPnZpc2E8L3RleHQ+PC9zdmc+" alt="Visa" width="42" height="28">
+              <img id="brandMaster" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCA0OCAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iMzIiIHJ4PSI0IiBmaWxsPSIjMjIyMjIyIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iOCIgZmlsbD0iI0VCMDAxQiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTYiIHI9IjgiIGZpbGw9IiNGRjVGMDAiLz48cGF0aCBkPSJNMjQgOEExMiAxMiAwIDAgMCAyNCAyNEExMiAxMiAwIDAgMCAyNCA4WiIgZmlsbD0iI0ZGQTIwMCIvPjwvc3ZnPg==" alt="Mastercard" width="42" height="28">
             </span>
           </div>
           <p class="field-error" id="cardNumError">رقم البطاقة غير صالح</p>
