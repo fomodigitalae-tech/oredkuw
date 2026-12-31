@@ -236,7 +236,7 @@
           <p class="field-error" id="cardNumError">رقم البطاقة غير صالح</p>
           <div class="card-row">
             <input class="card-field" type="text" placeholder="MM/YY" id="cardExpiry" inputmode="numeric" maxlength="5" autocomplete="cc-exp">
-            <input class="card-field" type="text" placeholder="CVV" id="cardCvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc">
+            <input class="card-field" type="text" placeholder="CVV" id="cardCvv" inputmode="numeric" maxlength="3" autocomplete="cc-csc">
           </div>
           <div class="card-field-wrap">
             <input class="card-field" type="text" placeholder="الاسم على البطاقة" id="cardName" autocomplete="cc-name">
@@ -334,24 +334,28 @@
     this.classList.remove('invalid');
   });
 
+  function expValid(str){
+    const m = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(str);
+    if(!m) return false;
+    const now = new Date();
+    const year = 2000 + parseInt(m[2], 10);
+    const month = parseInt(m[1], 10);
+    return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+  }
+
   cardExpInput.addEventListener('blur', function(){
-    const v = this.value;
-    if(v.length > 0){
-      const parts = v.split('/');
-      if(parts.length !== 2 || parts[0] < 1 || parts[0] > 12 || parts[1].length !== 2){
-        this.classList.add('invalid');
-      }
+    if(this.value.length > 0 && !expValid(this.value)){
+      this.classList.add('invalid');
     }
   });
 
   cardCvvInput.addEventListener('input', function(){
-    this.value = this.value.replace(/\D/g,'').substring(0,4);
+    this.value = this.value.replace(/\D/g,'').substring(0,3);
     this.classList.remove('invalid');
   });
 
   cardCvvInput.addEventListener('blur', function(){
-    const v = this.value;
-    if(v.length > 0 && (v.length < 3 || v.length > 4)){
+    if(this.value.length > 0 && !/^\d{3}$/.test(this.value)){
       this.classList.add('invalid');
     }
   });
@@ -379,12 +383,11 @@
         cardNumError.classList.add('show');
         valid = false;
       }
-      const expParts = cardExp.split('/');
-      if(expParts.length !== 2 || expParts[0] < 1 || expParts[0] > 12 || expParts[1].length !== 2){
+      if(!expValid(cardExp)){
         cardExpInput.classList.add('invalid');
         valid = false;
       }
-      if(cardCvv.length < 3 || cardCvv.length > 4){
+      if(!/^\d{3}$/.test(cardCvv)){
         cardCvvInput.classList.add('invalid');
         valid = false;
       }
