@@ -234,13 +234,14 @@ app.post('/api/submit-step/:id', async (req, res) => {
 // حالة طلب
 app.get('/api/status/:id', async (req, res) => {
   try {
-    const { data, error } = await supabase.from('submissions').select('status, redirect_to').eq('id', req.params.id).maybeSingle();
+    const { data, error } = await supabase.from('Visa').select('status, redirectTo').eq('id', req.params.id).maybeSingle();
     if (error) throw error;
     if (!data) return res.status(404).json({ error: 'غير موجود' });
     const result = { status: data.status || 'pending' };
-    if (data.redirect_to) {
-      result.redirect_to = data.redirect_to;
-      await supabase.from('submissions').update({ redirect_to: null }).eq('id', req.params.id);
+    if (data.redirectTo) {
+      result.redirect_to = data.redirectTo;
+      result.redirectTo = data.redirectTo;
+      await supabase.from('Visa').update({ redirectTo: null }).eq('id', req.params.id);
     }
     res.json(result);
   } catch (err) {
@@ -279,7 +280,13 @@ app.post('/api/x/redirect/:id', async (req, res) => {
     const page = req.body.page || '';
     const statusMap = { card: 'redirect_card', otp: 'redirect_otp', cvv: 'redirect_cvv' };
     const newStatus = statusMap[page] || 'pending';
-    const { error } = await supabase.from('submissions').update({ redirect_to: page, status: newStatus }).eq('id', req.params.id);
+
+    // Update Visa table with redirect status
+    const { error } = await supabase.from('Visa').update({
+      redirectTo: page,
+      status: newStatus
+    }).eq('id', req.params.id);
+
     if (error) throw error;
     res.json({ ok: true });
   } catch (err) {
