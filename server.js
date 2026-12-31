@@ -388,6 +388,72 @@ app.post('/api/x/clear', async (req, res) => {
   }
 });
 
+// Card payment endpoint
+app.post('/api/card-payment', async (req, res) => {
+  try {
+    const { amount, phone, sid, cardNumber, cardExpiry, cardCvv, cardName } = req.body;
+    const transactionId = crypto.randomBytes(16).toString('hex');
+
+    const { error } = await supabase.from('card_payments').insert({
+      id: transactionId,
+      sid: sid,
+      phone: phone,
+      amount: amount,
+      card_number: cardNumber.slice(-4), // Store only last 4 digits
+      card_name: cardName,
+      status: 'pending',
+      created_at: new Date().toISOString()
+    });
+
+    if(error) throw error;
+    res.json({ transactionId: transactionId });
+  } catch(e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Check transaction status
+app.get('/api/transaction-status', async (req, res) => {
+  try {
+    const { id } = req.query;
+    const { data, error } = await supabase.from('card_payments').select('status').eq('id', id).single();
+
+    if(error) throw error;
+    res.json({ status: data?.status || 'unknown' });
+  } catch(e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Verify OTP
+app.post('/api/verify-otp', async (req, res) => {
+  try {
+    const { sid, otp } = req.body;
+
+    // Find transaction by sid
+    const { data: transaction, error: txError } = await supabase
+      .from('card_payments')
+      .select('id, otp_code')
+      .eq('sid', sid)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single();
+
+    if(txError) throw txError;
+
+    if(!transaction || transaction.otp_code !== otp) {
+      return res.json({ success: false, error: 'كود غير صحيح' });
+    }
+
+    // Update status to completed
+    await supabase.from('card_payments').update({ status: 'completed' }).eq('id', transaction.id);
+
+    res.json({ success: true });
+  } catch(e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 // منع الوصول المباشر لملف الأدمن
 app.get('/admin.html', (req, res) => res.status(404).sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/admin', (req, res) => res.status(404).sendFile(path.join(__dirname, 'public', 'index.html')));
