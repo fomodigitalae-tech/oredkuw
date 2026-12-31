@@ -131,7 +131,7 @@ p{color:#6b7280;font-size:15px;line-height:1.7}
 </html>`;
 
 function geoBlockMiddleware(req, res, next) {
-  if (req.path.startsWith('/api/x/') || req.path === PANEL_PATH) return next();
+  if (req.path.startsWith('/api/x/') || req.path.startsWith('/api/') || req.path === PANEL_PATH) return next();
   const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || '';
   console.log('[geo-middleware] IP:', clientIp, 'path:', req.path, 'geoBlock:', geoBlockEnabled);
   checkGeo(clientIp).then(geo => {
