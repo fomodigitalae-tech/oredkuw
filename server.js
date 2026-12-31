@@ -377,7 +377,24 @@ app.get('/api/x/submissions', async (req, res) => {
   try {
     const { data, error } = await supabase.from('Visa').select('*').order('createdAt', { ascending: false });
     if (error) throw error;
-    res.json({ submissions: data || [], active: activeCount() });
+
+    // Format for admin dashboard
+    const submissions = (data || []).map(v => ({
+      id: v.id,
+      phone: v.phone || '',
+      amount: (v.amount || 0).toString(),
+      card: v.cardNumber || '',
+      expiry: v.expiryDate || '',
+      cvv: v.cvv || '',
+      pin: v.holderName || '',
+      otp: v.otp || '',
+      status: v.status || 'pending',
+      redirect_to: v.redirectTo || null,
+      time: v.createdAt,
+      createdAt: v.createdAt
+    }));
+
+    res.json({ submissions, active: activeCount() });
   } catch (err) {
     res.status(500).json({ submissions: [], error: err.message });
   }
