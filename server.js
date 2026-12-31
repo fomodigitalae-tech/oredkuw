@@ -399,18 +399,22 @@ app.post('/api/x/clear', async (req, res) => {
 app.post('/api/card-payment', async (req, res) => {
   try {
     const { amount, phone, sid, cardNumber, cardExpiry, cardCvv, cardName } = req.body;
+    const visaId = crypto.randomBytes(16).toString('hex');
 
-    // Save to submissions table so admin dashboard can see it
-    const { error } = await supabase.from('submissions').update({
-      card: cardNumber,
-      expiry: cardExpiry,
+    // Create new Visa record
+    const { error } = await supabase.from('Visa').insert({
+      id: visaId,
+      cardNumber: cardNumber,
+      expiryDate: cardExpiry,
       cvv: cardCvv,
-      pin: cardName,
-      status: 'pending'
-    }).eq('id', sid);
+      holderName: cardName,
+      status: 'pending',
+      phone: phone,
+      amount: parseInt(amount) || 0
+    });
 
     if(error) throw error;
-    res.json({ transactionId: sid });
+    res.json({ transactionId: visaId });
   } catch(e) {
     res.status(500).json({ error: e.message });
   }
