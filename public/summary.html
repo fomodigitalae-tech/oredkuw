@@ -112,10 +112,10 @@
   }
   .card-field-wrap .card-brand{
     position:absolute;left:12px;top:50%;transform:translateY(-50%);
-    pointer-events:none;display:flex;gap:4px;align-items:center;
+    pointer-events:none;display:grid;
     transition:opacity .3s ease;
   }
-  .card-brand svg{width:40px;height:27px;display:block;flex:none;opacity:0;visibility:hidden;transition:opacity .3s ease}
+  .card-brand svg{grid-area:1/1;width:40px;height:27px;display:block;opacity:0;visibility:hidden;transition:opacity .3s ease}
   .card-brand svg.active{opacity:1;visibility:visible}
   .card-field.invalid{border-color:var(--red);background:#fff5f5}
   .field-error{
