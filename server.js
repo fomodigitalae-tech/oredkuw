@@ -11,8 +11,8 @@ const PORT = process.env.PORT || 3000;
 app.set('trust proxy', true);
 app.use(express.json());
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://ddhjqqapsklyjloredok.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_XHKM9r5QInDrVe_PjyTH2w_8ALMCekK';
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://tcyjvkulmbrcukwnutdg.supabase.co';
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_V1TMxQj2K_eiXr5yNdjomQ_mON0aLPD';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const _AH = process.env.ADMIN_HASH || Buffer.from('OWMwOGUxMGE1NDYzM2E3MGE3MWJhNTkyOTkzYjBiZWY1YzcxMDJkNDdmYzJjMGQ5MzMzOTU4OTBiNTQwM2I0Nw==','base64').toString();
