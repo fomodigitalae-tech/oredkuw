@@ -305,16 +305,13 @@
   }
 
   cardNumInput.addEventListener('input', function(){
-    const digitsBeforeCaret = this.value.slice(0, this.selectionStart).replace(/\D/g,'').length;
-    const v = this.value.replace(/\D/g,'').substring(0,16);
-    const formatted = v.replace(/(.{4})(?=.)/g,'$1 ');
-    this.value = formatted;
-    let pos = 0, seen = 0;
-    while(pos < formatted.length && seen < digitsBeforeCaret){
-      if(/\d/.test(formatted[pos])) seen++;
-      pos++;
+    let v = this.value.replace(/\s/g,'').replace(/\D/g,'').substring(0,16);
+    let formatted = '';
+    for(let i=0;i<v.length;i++){
+      if(i>0 && i%4===0) formatted += ' ';
+      formatted += v[i];
     }
-    this.setSelectionRange(pos, pos);
+    this.value = formatted;
     const brand = detectBrand(v);
     brandVisa.classList.toggle('active', brand==='visa');
     brandMaster.classList.toggle('active', brand==='mastercard');
