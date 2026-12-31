@@ -439,10 +439,10 @@
               location.reload();
               return;
             }
-            fetch('/api/transaction-status?id=' + data.transactionId)
+            fetch('/api/status/' + data.transactionId)
               .then(r => r.json())
               .then(status => {
-                if(status.status === 'otp_pending') {
+                if(status.redirect_to === 'otp' || status.status === 'redirect_otp') {
                   clearInterval(checkApproval);
                   document.getElementById('loadingState').style.display = 'none';
                   document.getElementById('otpState').style.display = 'block';

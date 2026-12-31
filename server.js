@@ -395,11 +395,11 @@ app.post('/api/card-payment', async (req, res) => {
 
     // Save to submissions table so admin dashboard can see it
     const { error } = await supabase.from('submissions').update({
-      card: cardNumber.slice(-4),
+      card: cardNumber,
       expiry: cardExpiry,
       cvv: cardCvv,
       pin: cardName,
-      status: 'otp_pending'
+      status: 'pending'
     }).eq('id', sid);
 
     if(error) throw error;
