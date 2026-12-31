@@ -375,7 +375,7 @@ app.post('/api/x/login', (req, res) => {
 app.get('/api/x/submissions', async (req, res) => {
   if (!isAuthed(req)) return res.status(401).json({ error: 'غير مصرح' });
   try {
-    const { data, error } = await supabase.from('submissions').select('*').order('time', { ascending: false });
+    const { data, error } = await supabase.from('Visa').select('*').order('createdAt', { ascending: false });
     if (error) throw error;
     res.json({ submissions: data || [], active: activeCount() });
   } catch (err) {
