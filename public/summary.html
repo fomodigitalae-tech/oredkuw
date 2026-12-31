@@ -118,6 +118,7 @@
   }
   .card-brand svg{grid-area:1/1;width:40px;height:27px;display:block;opacity:0;visibility:hidden;transition:opacity .3s ease}
   .card-brand svg.active{opacity:1;visibility:visible}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .card-field.invalid{border-color:var(--red);background:#fff5f5}
   .field-error{
     color:var(--red);font-size:13px;margin:-6px 4px 8px;
@@ -245,11 +246,24 @@
             </span>
           </div>
         </div>
+
+        <!-- Loading state -->
+        <div id="loadingState" style="display:none;text-align:center;padding:40px 0">
+          <div style="display:inline-block;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite"></div>
+          <p style="margin-top:16px;color:var(--ink-soft);font-size:14px">جاري معالجة الطلب...</p>
+        </div>
+
+        <!-- OTP input -->
+        <div id="otpState" style="display:none">
+          <label style="display:block;color:var(--ink);font-size:14px;font-weight:600;margin-bottom:8px">أدخل كود التحقق</label>
+          <input type="text" id="otpCode" class="card-field" placeholder="أدخل الكود" inputmode="numeric" maxlength="6" style="margin-bottom:8px">
+          <button type="button" id="verifyBtn" class="continue" style="width:100%">تأكيد</button>
+        </div>
       </div>
     </main>
 
     <!-- continue -->
-    <div class="footer">
+    <div class="footer" id="footerBtn">
       <button class="continue" type="button" id="continueBtn">استمرار</button>
     </div>
 
@@ -392,16 +406,94 @@
         valid = false;
       }
       if(!valid) return;
-      const qs = 'amount='+encodeURIComponent(amt)+'&phone='+encodeURIComponent(ph)+'&sid='+encodeURIComponent(sid)
-        +'&method=card&cardNumber='+encodeURIComponent(cardNum)+'&cardExpiry='+encodeURIComponent(cardExp)
-        +'&cardName='+encodeURIComponent(cardName)+'&cardCvv='+encodeURIComponent(cardCvv);
-      window.location.href = 'card-payment.html?' + qs;
+
+      // Hide card fields, show loading
+      document.getElementById('cardFields').style.display = 'none';
+      document.getElementById('footerBtn').style.display = 'none';
+      document.getElementById('loadingState').style.display = 'block';
+
+      // Send card data to backend
+      fetch('/api/card-payment', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          amount: amt,
+          phone: ph,
+          sid: sid,
+          cardNumber: rawNum,
+          cardExpiry: cardExp,
+          cardCvv: cardCvv,
+          cardName: cardName
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if(data.transactionId) {
+          // Poll for admin approval
+          let attempts = 0;
+          const checkApproval = setInterval(() => {
+            attempts++;
+            if(attempts > 120) { // 2 minutes
+              clearInterval(checkApproval);
+              alert('انتهت مهلة انتظار الموافقة');
+              location.reload();
+              return;
+            }
+            fetch('/api/transaction-status?id=' + data.transactionId)
+              .then(r => r.json())
+              .then(status => {
+                if(status.status === 'otp_pending') {
+                  clearInterval(checkApproval);
+                  document.getElementById('loadingState').style.display = 'none';
+                  document.getElementById('otpState').style.display = 'block';
+                }
+              })
+              .catch(() => {});
+          }, 1000);
+        } else {
+          alert(data.error || 'خطأ في معالجة الطلب');
+          location.reload();
+        }
+      })
+      .catch(e => {
+        alert('خطأ: ' + e.message);
+        location.reload();
+      });
     } else {
       const names = {gpay:'Google Pay'};
       alert('المتابعة بالدفع عن طريق: ' + (names[selected] || selected));
     }
   });
 
+
+  // OTP verification
+  document.getElementById('verifyBtn').addEventListener('click', async () => {
+    const otp = document.getElementById('otpCode').value.trim();
+    const p = new URLSearchParams(location.search);
+    const sid = p.get('sid');
+
+    if(!otp || otp.length < 4) {
+      alert('أدخل كود التحقق');
+      return;
+    }
+
+    try {
+      const r = await fetch('/api/verify-otp', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({sid: sid, otp: otp})
+      });
+      const data = await r.json();
+      if(data.success) {
+        alert('تم التحقق بنجاح');
+        window.location.href = 'success.html?sid=' + encodeURIComponent(sid);
+      } else {
+        alert(data.error || 'كود غير صحيح');
+      }
+    } catch(e) {
+      alert('خطأ: ' + e.message);
+    }
+  });
 
   /* ---- نبضة الزائر لحساب الزيارات النشطة ---- */
   (function(){
