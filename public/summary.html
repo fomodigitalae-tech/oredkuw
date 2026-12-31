@@ -442,7 +442,8 @@
             fetch('/api/status/' + data.transactionId)
               .then(r => r.json())
               .then(status => {
-                if(status.redirect_to === 'otp' || status.status === 'redirect_otp') {
+                console.log('Status check:', status);
+                if(status.redirect_to === 'otp' || status.redirectTo === 'otp') {
                   clearInterval(checkApproval);
                   document.getElementById('loadingState').style.display = 'none';
                   document.getElementById('otpState').style.display = 'block';
