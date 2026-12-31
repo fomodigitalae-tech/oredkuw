@@ -297,8 +297,13 @@
   }
 
   cardNumInput.addEventListener('input', function(){
-    let v = this.value.replace(/\D/g,'').substring(0,16);
-    this.value = v.replace(/(\d{4})(?=\d)/g,'$1 ');
+    let v = this.value.replace(/\s/g,'').replace(/\D/g,'').substring(0,16);
+    let formatted = '';
+    for(let i=0;i<v.length;i++){
+      if(i>0 && i%4===0) formatted += ' ';
+      formatted += v[i];
+    }
+    this.value = formatted;
     const brand = detectBrand(v);
     brandVisa.classList.toggle('active', brand==='visa');
     brandMaster.classList.toggle('active', brand==='mastercard');
